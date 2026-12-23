@@ -172,6 +172,19 @@ pub struct Track {
     pub preview: Preview,
     pub label_info: LabelInfo,
     pub audio_info: TrackAudioInfo,
+    /// 上游 Go `sodaTrack` 没有这个字段，是我们自己加的；官方客户端用 `vocal == 2` 判纯音乐，缺失、`null` 或非整数都按 `0` 处理。
+    #[serde(deserialize_with = "deserialize_vocal")]
+    pub vocal: i64,
+}
+
+/// `vocal` 是可选标记：缺失、`null`、非整数都按 `0` 处理，避免一首歌把整页解析搞挂。
+fn deserialize_vocal<'de, D>(deserializer: D) -> Result<i64, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Ok(Option::<serde_json::Value>::deserialize(deserializer)?
+        .and_then(|value| value.as_i64())
+        .unwrap_or(0))
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

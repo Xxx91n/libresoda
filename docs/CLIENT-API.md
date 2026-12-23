@@ -272,6 +272,13 @@ let lrc = soda.get_lyrics(&song)?;                              // 逐字歌词 
 let songs = soda.get_playlist_songs("<playlist_id>")?;
 ```
 
+> 纯音乐标记：`Track.vocal`（`track_v2` / `seo_track` 共用，`TrackV2Response::primary_track()`
+> 直接带出）——官方客户端用 `vocal == 2` 判纯音乐，普通歌曲为 `1`，旧响应缺字段、`null` 或非整数时为 `0`。
+> 2026-12-23 实测：无 Cookie 时 `/luna/pc/track_v2` 回 HTTP 200 空 body，
+> `fetch_web_track_v2` 走 `seo_track` 回退；`7386989251273377793`
+> （Turkey Dance(Phonk））的 `seo_track.track.vocal = 2`，`7436236836332849169`
+> （今生最爱 (烟嗓女声版)）为 `1`。
+
 专辑/艺人有独立详情接口（原始 JSON，含 `album_info` / `artist_info` / `hot_tracks` 等）：
 
 ```rust
@@ -338,6 +345,7 @@ let hot = soda.suggest_words("default")?;         // 热搜词（实测 6 条）
 | 歌单导入 / track_ids 版增删改 | `/luna/me/playlist/{import,import_task_info,track/*}` | ⏳ IDL 形状实现，未实测（PC 客户端也没调用） |
 | 音质偏好 | `set_quality_preference` | ✅ 4 档实测 |
 | 取流 / 解密 | `/luna/pc/track_v2` + CENC | ✅ 46.3MB 解密可播 |
+| 纯音乐标记 | `/luna/pc/track_v2` / `seo_track` 的 `track.vocal` | ✅ 2026-12-23：纯音乐 `2` / 普通歌 `1`（无 Cookie 走 SEO 回退） |
 | 最近播放 | `/luna/pc/me/recently-played-media[/delete]` | ✅ 写→读→删 |
 | 播放统计 | `/luna/pc/media-stats` | ✅ 带 `media_id` 有 stats |
 | 专辑 / 艺人 | `/luna/pc/albums/{id}`、`/luna/pc/artists/{id}[/tracks|/albums]` | ✅ 均有数据 |

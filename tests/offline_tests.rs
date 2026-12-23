@@ -8,10 +8,13 @@ use libresoda::soda::lyric::parse_soda_lyric;
 use libresoda::soda::playlist::build_playlist_from_user_item;
 use libresoda::soda::quality::{best_player_info, is_preview, quality_rank};
 use libresoda::soda::search::android_search_url;
-use libresoda::soda::track::{apply_download_info, best_from_video_model, build_song_from_track};
+use libresoda::soda::track::{
+    apply_download_info, best_from_video_model, build_song_from_track, parse_track_v2_response,
+};
 use libresoda::soda::types::{
     build_image_url, Album, Artist, BitRate, DownloadInfo, Image, LabelInfo, PlayerInfo,
-    QualityBenefit, QualityPolicy, Track, TrackAudioInfo, TrackPlayInfo, UserPlaylistItem,
+    QualityBenefit, QualityPolicy, SeoTrackResponse, Track, TrackAudioInfo, TrackPlayInfo,
+    UserPlaylistItem,
 };
 use std::collections::BTreeMap;
 
@@ -343,6 +346,88 @@ fn build_song_from_track_uses_highest_audio_info_quality() {
     );
     assert_eq!(song.ext, "flac");
     assert_eq!(song.bitrate, 960);
+}
+
+// ---------------------------------------------------------------------------
+// Track vocal（票 #60：纯音乐标记）
+// ---------------------------------------------------------------------------
+
+#[test]
+fn parse_track_v2_response_reads_vocal_and_defaults_to_zero() {
+    let with_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "track-with-vocal",
+            "name": "纯音乐",
+            "vocal": 2
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(with_vocal).expect("parse track_v2 with vocal");
+    assert_eq!(response.primary_track().vocal, 2);
+
+    let without_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "track-without-vocal",
+            "name": "旧响应"
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(without_vocal).expect("parse track_v2 without vocal");
+    assert_eq!(response.primary_track().vocal, 0);
+
+    let null_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "track-null-vocal",
+            "name": "vocal 为 null",
+            "vocal": null
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(null_vocal).expect("parse track_v2 with null vocal");
+    assert_eq!(response.primary_track().vocal, 0);
+
+    let string_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "track-string-vocal",
+            "name": "vocal 为字符串",
+            "vocal": "2"
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(string_vocal).expect("parse track_v2 with string vocal");
+    assert_eq!(response.primary_track().vocal, 0);
+
+    let float_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "track-float-vocal",
+            "name": "vocal 为小数",
+            "vocal": 2.9
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(float_vocal).expect("parse track_v2 with float vocal");
+    assert_eq!(response.primary_track().vocal, 0);
+}
+
+#[test]
+fn parse_seo_track_response_reads_vocal() {
+    let body = r#"{
+        "status_code": 0,
+        "seo_track": {
+            "track": {
+                "id": "seo-track-with-vocal",
+                "name": "纯音乐",
+                "vocal": 2
+            }
+        }
+    }"#;
+    let response: SeoTrackResponse = serde_json::from_str(body).expect("parse seo_track");
+    assert_eq!(response.seo_track.track.vocal, 2);
 }
 
 #[test]
