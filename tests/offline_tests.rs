@@ -13,7 +13,8 @@ use libresoda::soda::track::{
 };
 use libresoda::soda::types::{
     build_image_url, Album, Artist, BitRate, DownloadInfo, Image, LabelInfo, PlayerInfo,
-    QualityBenefit, QualityPolicy, Track, TrackAudioInfo, TrackPlayInfo, UserPlaylistItem,
+    QualityBenefit, QualityPolicy, SeoTrackResponse, Track, TrackAudioInfo, TrackPlayInfo,
+    UserPlaylistItem,
 };
 use std::collections::BTreeMap;
 
@@ -375,6 +376,22 @@ fn parse_track_v2_response_reads_vocal_and_defaults_to_zero() {
     .as_bytes();
     let response = parse_track_v2_response(without_vocal).expect("parse track_v2 without vocal");
     assert_eq!(response.primary_track().vocal, 0);
+}
+
+#[test]
+fn parse_seo_track_response_reads_vocal() {
+    let body = r#"{
+        "status_code": 0,
+        "seo_track": {
+            "track": {
+                "id": "7386989251273377793",
+                "name": "Turkey Dance(Phonk）",
+                "vocal": 2
+            }
+        }
+    }"#;
+    let response: SeoTrackResponse = serde_json::from_str(body).expect("parse seo_track");
+    assert_eq!(response.seo_track.track.vocal, 2);
 }
 
 #[test]
