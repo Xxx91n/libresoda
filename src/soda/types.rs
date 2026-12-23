@@ -185,7 +185,6 @@ where
     let value = Option::<serde_json::Value>::deserialize(deserializer)?;
     Ok(match value {
         Some(serde_json::Value::Number(number)) => number.as_i64().unwrap_or(0),
-        Some(serde_json::Value::String(text)) => text.trim().parse::<i64>().unwrap_or(0),
         _ => 0,
     })
 }

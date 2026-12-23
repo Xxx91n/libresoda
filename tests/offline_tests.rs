@@ -399,7 +399,7 @@ fn parse_track_v2_response_reads_vocal_and_defaults_to_zero() {
     }"#
     .as_bytes();
     let response = parse_track_v2_response(string_vocal).expect("parse track_v2 with string vocal");
-    assert_eq!(response.primary_track().vocal, 2);
+    assert_eq!(response.primary_track().vocal, 0);
 
     let float_vocal = r#"{
         "status_code": 0,

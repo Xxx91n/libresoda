@@ -980,7 +980,7 @@
   仓内与 `examples/` 都走 `Default` / 反序列化，sodam 侧只读 `primary_track().vocal`，
   实际没有受影响方。**测试**：`tests/offline_tests.rs` 两条
   （`parse_track_v2_response_reads_vocal_and_defaults_to_zero`：含 `"vocal": 2` 的
-  `track_v2` 响应解析为 `2`，缺字段 / `null` / 小数默认 `0`，字符串 `"2"` 解析为 `2`；
+  `track_v2` 响应解析为 `2`，缺字段 / `null` / 小数 / 字符串默认 `0`；
   `parse_seo_track_response_reads_vocal`：`seo_track` 响应里的 `Track.vocal` 同样能解析）。
   真机结论见 `docs/CLIENT-API.md`。
 
