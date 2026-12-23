@@ -173,7 +173,7 @@ pub struct Track {
     pub label_info: LabelInfo,
     pub audio_info: TrackAudioInfo,
     /// 上游 Go `sodaTrack` 没有这个字段，是我们自己加的；官方客户端用 `vocal == 2` 判纯音乐，缺失、`null` 或非整数都按 `0` 处理。
-    #[serde(default, deserialize_with = "deserialize_vocal")]
+    #[serde(deserialize_with = "deserialize_vocal")]
     pub vocal: i64,
 }
 
@@ -184,10 +184,7 @@ where
 {
     let value = Option::<serde_json::Value>::deserialize(deserializer)?;
     Ok(match value {
-        Some(serde_json::Value::Number(number)) => number
-            .as_i64()
-            .or_else(|| number.as_f64().map(|value| value as i64))
-            .unwrap_or(0),
+        Some(serde_json::Value::Number(number)) => number.as_i64().unwrap_or(0),
         Some(serde_json::Value::String(text)) => text.trim().parse::<i64>().unwrap_or(0),
         _ => 0,
     })

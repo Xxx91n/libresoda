@@ -400,6 +400,18 @@ fn parse_track_v2_response_reads_vocal_and_defaults_to_zero() {
     .as_bytes();
     let response = parse_track_v2_response(string_vocal).expect("parse track_v2 with string vocal");
     assert_eq!(response.primary_track().vocal, 2);
+
+    let float_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "track-float-vocal",
+            "name": "vocal 为小数",
+            "vocal": 2.9
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(float_vocal).expect("parse track_v2 with float vocal");
+    assert_eq!(response.primary_track().vocal, 0);
 }
 
 #[test]
