@@ -969,6 +969,19 @@
     `retry_after_seconds` / `retry_after` 且同样封顶、整轮预算的边界与睡醒复查）。
     全部离线。
 
+* **`Track.vocal` 纯音乐标记（`soda::types`，上游无对应）**：实现票
+  [`#60`](https://github.com/sodahub-org/libresoda/issues/60)，供
+  [`sodahub-org/sodam#412`](https://github.com/sodahub-org/sodam/issues/412) 使用。
+  上游 Go `sodaTrack` 没有 `Vocal` 字段；Rust 侧 `Track` 新增 `pub vocal: i64`，
+  缺字段时按结构体的 `#[serde(default)]` 默认 `0`。`track_v2` 与 `seo_track` 共用
+  `Track`，`TrackV2Response::primary_track()` 直接带出。官方客户端用 `vocal == 2`
+  判纯音乐，普通歌曲为 `1`。**公开 API 变更**：`Track` 是公开结构体，外部若用结构体
+  字面量且不带 `..Default::default()` 构造，需要补 `vocal` 字段；仓内、`examples/`
+  与 sodam 都走 `Default` / 反序列化，实际没有受影响方。**测试**：
+  `tests/offline_tests.rs::parse_track_v2_response_reads_vocal_and_defaults_to_zero`
+  一条（含 `"vocal": 2` 的 `track_v2` 响应解析为 `2`，不含 `vocal` 的响应默认 `0`）。
+  真机结论见 `docs/CLIENT-API.md`。
+
 ## 未移植项
 
 > **客户端能力（上游 `music-lib` 完全没有，2026-09-15 照官方客户端 IDL 补齐并真机验证）**：

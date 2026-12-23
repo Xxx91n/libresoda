@@ -172,6 +172,9 @@ pub struct Track {
     pub preview: Preview,
     pub label_info: LabelInfo,
     pub audio_info: TrackAudioInfo,
+    /// 纯音乐标记：官方客户端用 `vocal == 2` 判纯音乐；旧响应缺字段时默认 `0`。
+    /// 上游 Go `sodaTrack` 没有这个字段，为 sodam#412 新增。
+    pub vocal: i64,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

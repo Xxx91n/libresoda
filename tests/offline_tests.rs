@@ -8,7 +8,9 @@ use libresoda::soda::lyric::parse_soda_lyric;
 use libresoda::soda::playlist::build_playlist_from_user_item;
 use libresoda::soda::quality::{best_player_info, is_preview, quality_rank};
 use libresoda::soda::search::android_search_url;
-use libresoda::soda::track::{apply_download_info, best_from_video_model, build_song_from_track};
+use libresoda::soda::track::{
+    apply_download_info, best_from_video_model, build_song_from_track, parse_track_v2_response,
+};
 use libresoda::soda::types::{
     build_image_url, Album, Artist, BitRate, DownloadInfo, Image, LabelInfo, PlayerInfo,
     QualityBenefit, QualityPolicy, Track, TrackAudioInfo, TrackPlayInfo, UserPlaylistItem,
@@ -343,6 +345,36 @@ fn build_song_from_track_uses_highest_audio_info_quality() {
     );
     assert_eq!(song.ext, "flac");
     assert_eq!(song.bitrate, 960);
+}
+
+// ---------------------------------------------------------------------------
+// Track vocal（票 #60：纯音乐标记）
+// ---------------------------------------------------------------------------
+
+#[test]
+fn parse_track_v2_response_reads_vocal_and_defaults_to_zero() {
+    let with_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "7386989251273377793",
+            "name": "Turkey Dance(Phonk）",
+            "vocal": 2
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(with_vocal).expect("parse track_v2 with vocal");
+    assert_eq!(response.primary_track().vocal, 2);
+
+    let without_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "7436236836332849169",
+            "name": "今生最爱 (烟嗓女声版)"
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(without_vocal).expect("parse track_v2 without vocal");
+    assert_eq!(response.primary_track().vocal, 0);
 }
 
 #[test]
