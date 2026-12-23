@@ -357,8 +357,8 @@ fn parse_track_v2_response_reads_vocal_and_defaults_to_zero() {
     let with_vocal = r#"{
         "status_code": 0,
         "track": {
-            "id": "7386989251273377793",
-            "name": "Turkey Dance(Phonk）",
+            "id": "track-with-vocal",
+            "name": "纯音乐",
             "vocal": 2
         }
     }"#
@@ -369,13 +369,37 @@ fn parse_track_v2_response_reads_vocal_and_defaults_to_zero() {
     let without_vocal = r#"{
         "status_code": 0,
         "track": {
-            "id": "7436236836332849169",
-            "name": "今生最爱 (烟嗓女声版)"
+            "id": "track-without-vocal",
+            "name": "旧响应"
         }
     }"#
     .as_bytes();
     let response = parse_track_v2_response(without_vocal).expect("parse track_v2 without vocal");
     assert_eq!(response.primary_track().vocal, 0);
+
+    let null_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "track-null-vocal",
+            "name": "vocal 为 null",
+            "vocal": null
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(null_vocal).expect("parse track_v2 with null vocal");
+    assert_eq!(response.primary_track().vocal, 0);
+
+    let string_vocal = r#"{
+        "status_code": 0,
+        "track": {
+            "id": "track-string-vocal",
+            "name": "vocal 为字符串",
+            "vocal": "2"
+        }
+    }"#
+    .as_bytes();
+    let response = parse_track_v2_response(string_vocal).expect("parse track_v2 with string vocal");
+    assert_eq!(response.primary_track().vocal, 2);
 }
 
 #[test]
@@ -384,8 +408,8 @@ fn parse_seo_track_response_reads_vocal() {
         "status_code": 0,
         "seo_track": {
             "track": {
-                "id": "7386989251273377793",
-                "name": "Turkey Dance(Phonk）",
+                "id": "seo-track-with-vocal",
+                "name": "纯音乐",
                 "vocal": 2
             }
         }
