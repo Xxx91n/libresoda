@@ -182,11 +182,9 @@ fn deserialize_vocal<'de, D>(deserializer: D) -> Result<i64, D::Error>
 where
     D: serde::Deserializer<'de>,
 {
-    let value = Option::<serde_json::Value>::deserialize(deserializer)?;
-    Ok(match value {
-        Some(serde_json::Value::Number(number)) => number.as_i64().unwrap_or(0),
-        _ => 0,
-    })
+    Ok(Option::<serde_json::Value>::deserialize(deserializer)?
+        .and_then(|value| value.as_i64())
+        .unwrap_or(0))
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
